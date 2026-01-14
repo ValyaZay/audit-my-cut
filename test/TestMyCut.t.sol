@@ -7,8 +7,11 @@ import {Test, console} from "lib/forge-std/src/Test.sol";
 import {IERC20} from "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
 import {ERC20Mock} from "./ERC20Mock.sol";
 import {Pot} from "../src/Pot.sol";
+import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
 contract TestMyCut is Test {
+    using Strings for uint256;
+
     address conMan;
     address player1 = makeAddr("player1");
     address player2 = makeAddr("player2");
@@ -74,6 +77,8 @@ contract TestMyCut is Test {
         vm.stopPrank();
         // player balance after
         uint256 balanceAfter = ERC20Mock(weth).balanceOf(player1);
+        console.log("balanceBefore ", balanceBefore);
+        console.log("balanceAfter ", balanceAfter);
         assert(balanceAfter > balanceBefore);
     }
 
@@ -90,13 +95,20 @@ contract TestMyCut is Test {
         vm.startPrank(user);
         contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), 4);
         ContestManager(conMan).fundContest(0);
+        uint256 balanceContest = ERC20Mock(weth).balanceOf(conMan);
+        console.log("balanceContest ", balanceContest);
         vm.stopPrank();
 
+        uint256 balanceBefore = ERC20Mock(weth).balanceOf(player1);
         vm.startPrank(player1);
         Pot(contest).claimCut();
         vm.stopPrank();
+        uint256 balanceAfter = ERC20Mock(weth).balanceOf(player1);
+        console.log("balanceBefore ", balanceBefore.toString());
+        console.log("balanceAfter ", balanceAfter.toString());
 
         uint256 remainingRewards = Pot(contest).getRemainingRewards();
+        console.log("remainingRewards ", remainingRewards.toString());
         assert(remainingRewards < 4);
     }
 
@@ -164,23 +176,70 @@ contract TestMyCut is Test {
         rewards = [500, 500];
         totalRewards = 1000;
         contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+        console.log("------------------------------");
+        uint256 conManBalanceAfterCreateContest = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceAfterCreateContest ", conManBalanceAfterCreateContest.toString());       
+
+        uint256 claimantBalanceAfterCreateContest = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceAfterCreateContest ", claimantBalanceAfterCreateContest.toString());
+
+        uint256 claimantBalanceAfterCreateContest2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceAfterCreateContest2 ", claimantBalanceAfterCreateContest2.toString());
+
+        uint256 remainingRewardsAfterCreateContest = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsAfterCreateContest ", remainingRewardsAfterCreateContest.toString());
+        
         ContestManager(conMan).fundContest(0);
         vm.stopPrank();
+        
+        console.log("------------------------------");
+        uint256 conManBalanceBeforeClaim = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceBeforeClaim ", conManBalanceBeforeClaim.toString());       
+
+        uint256 claimantBalanceBeforeClaim = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceBeforeClaim ", claimantBalanceBeforeClaim.toString());
+
+        uint256 claimantBalanceBeforeClaim2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceBeforeClaim2 ", claimantBalanceBeforeClaim2.toString());
+
+        uint256 remainingRewardsBeforeClaim = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsBeforeClaim ", remainingRewardsBeforeClaim.toString());        
 
         vm.startPrank(player1);
         Pot(contest).claimCut();
         vm.stopPrank();
 
-        uint256 claimantBalanceBefore = ERC20Mock(weth).balanceOf(player1);
+        console.log("------------------------------");
+        uint256 conManBalanceAfterClaim = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceAfterClaim ", conManBalanceAfterClaim.toString());
 
+        uint256 claimantBalanceAfterClaim = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceAfterClaim ", claimantBalanceAfterClaim.toString());
+
+        uint256 claimantBalanceAfterClaim2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceAfterClaim2 ", claimantBalanceAfterClaim2.toString());        
+        
+        uint256 remainingRewardsAfterClaim = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsAfterClaim ", remainingRewardsAfterClaim.toString());
+        console.log("-----------------");
         vm.warp(91 days);
 
         vm.startPrank(user);
         ContestManager(conMan).closeContest(contest);
         vm.stopPrank();
+        
+        uint256 conManBalanceAfterCloseContest = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceAfterCloseContest ", conManBalanceAfterCloseContest.toString());
+        
+        uint256 claimantBalanceAfterCloseContest = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceAfterCloseContest ", claimantBalanceAfterCloseContest.toString());
 
-        uint256 claimantBalanceAfter = ERC20Mock(weth).balanceOf(player1);
+        uint256 claimantBalanceAfterCloseContest2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceAfterCloseContest2 ", claimantBalanceAfterCloseContest2.toString());        
 
-        assert(claimantBalanceAfter > claimantBalanceBefore);
+        uint256 remainingRewardsAfterCloseContest = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsAfterCloseContest ", remainingRewardsAfterCloseContest.toString());       
+
+        assert(claimantBalanceAfterCloseContest > claimantBalanceAfterClaim);
     }
 }
