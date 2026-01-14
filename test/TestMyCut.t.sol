@@ -188,6 +188,9 @@ contract TestMyCut is Test {
 
         uint256 remainingRewardsAfterCreateContest = Pot(contest).getRemainingRewards();
         console.log("remainingRewardsAfterCreateContest ", remainingRewardsAfterCreateContest.toString());
+
+        uint256 potBalAfterCreateContest = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterCreateContest ", potBalAfterCreateContest.toString());
         
         ContestManager(conMan).fundContest(0);
         vm.stopPrank();
@@ -203,7 +206,10 @@ contract TestMyCut is Test {
         console.log("claimantBalanceBeforeClaim2 ", claimantBalanceBeforeClaim2.toString());
 
         uint256 remainingRewardsBeforeClaim = Pot(contest).getRemainingRewards();
-        console.log("remainingRewardsBeforeClaim ", remainingRewardsBeforeClaim.toString());        
+        console.log("remainingRewardsBeforeClaim ", remainingRewardsBeforeClaim.toString());
+        
+        uint256 potBalBeforeClaim = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalBeforeClaim ", potBalBeforeClaim.toString());
 
         vm.startPrank(player1);
         Pot(contest).claimCut();
@@ -221,6 +227,9 @@ contract TestMyCut is Test {
         
         uint256 remainingRewardsAfterClaim = Pot(contest).getRemainingRewards();
         console.log("remainingRewardsAfterClaim ", remainingRewardsAfterClaim.toString());
+
+        uint256 potBalAfterClaim = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterClaim ", potBalAfterClaim.toString());
         console.log("-----------------");
         vm.warp(91 days);
 
@@ -238,7 +247,10 @@ contract TestMyCut is Test {
         console.log("claimantBalanceAfterCloseContest2 ", claimantBalanceAfterCloseContest2.toString());        
 
         uint256 remainingRewardsAfterCloseContest = Pot(contest).getRemainingRewards();
-        console.log("remainingRewardsAfterCloseContest ", remainingRewardsAfterCloseContest.toString());       
+        console.log("remainingRewardsAfterCloseContest ", remainingRewardsAfterCloseContest.toString()); 
+
+         uint256 potBalAfterCloseContest = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterCloseContest ", potBalAfterCloseContest.toString());      
 
         assert(claimantBalanceAfterCloseContest > claimantBalanceAfterClaim);
     }

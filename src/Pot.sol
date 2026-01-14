@@ -29,6 +29,8 @@ contract Pot is Ownable(msg.sender) {
 
         // i_token.transfer(address(this), i_totalRewards);
 
+        //@V:Q what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
+        //@V:H will revert if players.length != rewards.length - add check in ContestManager
         for (uint256 i = 0; i < i_players.length; i++) {
             playersToRewards[i_players[i]] = i_rewards[i];
         }
@@ -41,10 +43,12 @@ contract Pot is Ownable(msg.sender) {
             revert Pot__RewardNotFound();
         }
         playersToRewards[player] = 0;
+        //@V:H possible underflow because there is no check for totalRewards == sum of all rewards
         remainingRewards -= reward;
         claimants.push(player);
         _transferReward(player, reward);
     }
+
 
     function closePot() external onlyOwner {
         if (block.timestamp - i_deployedAt < 90 days) {
@@ -52,16 +56,31 @@ contract Pot is Ownable(msg.sender) {
         }
         if (remainingRewards > 0) {
             uint256 managerCut = remainingRewards / managerCutPercent;
+
+            //@V:H use safeTransfer
             i_token.transfer(msg.sender, managerCut);
 
-            uint256 claimantCut = (remainingRewards - managerCut) / i_players.length;
+            //@V:Q in doc - "the remainder is distributed equally to those who claimed in time!" but it is distributed not among claimants
+            // it should be: uint256 claimantCut = (remainingRewards - managerCut) / claimants.length;
+            uint256 claimantCut = (remainingRewards - managerCut) / i_players.length; //@V:H - claimantCut is less then should be
+            
+            //@V:H pot balance holds climantCuts for players that didn't claim -> no way to withdraw -> locked forever
+
+            //@V:H this balance breaks invariant that remainingRewards should be == potBalance
+
+            //@V:Q how many claimant may be? possible DOS? 
             for (uint256 i = 0; i < claimants.length; i++) {
                 _transferReward(claimants[i], claimantCut);
             }
         }
+        //remainingRewards is not zeroed
+        // remainingRewards = 0
+        //@V:H this breaks invariant that remainingRewards should be == potBalance
+        //@V:H closePot may be called several times because remainingRewards is not zeroed - try to test with 10 players and 1 claimer
     }
 
     function _transferReward(address player, uint256 reward) internal {
+        //@V:H may return false and not revert - > use safeTransfer
         i_token.transfer(player, reward);
     }
 
