@@ -57,6 +57,28 @@ contract TestMyCut is Test {
         assertEq(totalContests.length, 1);
     }
 
+    function test_unboundPlayersAmount_causeOutOfGas_unit() public {
+        uint256 playersAmount = 17024977716199615;
+        uint256 totalRewardLocal = 29944268698381597;
+
+        address[] memory playersLocal = new address[](playersAmount);
+        uint256[] memory rewardsLocal = new uint256[](playersAmount);
+        uint256 oneReward = totalRewardLocal / playersAmount;
+        uint256 totalRewardsRounded = oneReward * playersAmount;
+
+         for(uint256 i = 0; i < playersAmount; i++){
+            uint256 playerUint256;
+            playerUint256 = bound(playerUint256, 1, type(uint160).max);
+            address player = address(uint160(playerUint256));
+            console.log("player ", player);
+            playersLocal[i] = player;
+            rewards[i] = oneReward;
+         }
+        vm.prank(user);
+        ContestManager(conMan).createContest(playersLocal, rewardsLocal, IERC20(ERC20Mock(weth)), totalRewardsRounded);
+        
+    }
+
     function testCanFundPot() public mintAndApproveTokens {
         vm.startPrank(user);
         contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), 4);

@@ -14,6 +14,7 @@ contract ContestManager is Ownable {
 
     constructor() Ownable(msg.sender) {}
 
+    //@V:Q what if zero is passed as any param?
     function createContest(address[] memory players, uint256[] memory rewards, IERC20 token, uint256 totalRewards)
         public
         onlyOwner
@@ -70,4 +71,6 @@ contract ContestManager is Ownable {
 
     //@V:H:6 funds are transfered here when pot is closed -> no way to withdraw funds from this contract -> trapped forever
     // should be smth like withdraw function for onlyOwner: token.transfer(msg.sender, balanceofthis);
+
+    
 }
