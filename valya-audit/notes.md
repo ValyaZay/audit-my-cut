@@ -28,7 +28,22 @@ totalRewards      = 1000;
                                                                                                    -> 1 should be?
                                                                                                    -> where is the second half? - in a pot
 4. INVARIANT ? : `conManBalance + player1bal + player2bal + remainingRewards = totalRewards` - no!
-5. INVARIANT: `conManBalance + player1bal + player2bal + potBal = totalRewards`
+5. INVARIANT 1: `conManBalance + player1bal + player2bal + potBal = totalRewards`
 6. where do "Pot" balance go? is it possible to withdraw it? - no
 7. where do "ContestManager" balance go? is it possible to withdraw it? - no
 8. is it possible to prevent claim or close?
+9. INVARIANT 2: when funded `remainingRewards should be == potBalance`
+
+
+| #   | contract       | finding                                                    | severity | posted |
+| --- | -------------- | ---------------------------------------------------------- | -------- | ------ |
+| 1   |                | INVARIANT 1                                                | H        |        |
+| 2   |                | INVARIANT 2                                                | H        |        |
+| 3   | Pot            | closePot may be called several times                       | H        |        |
+| 4   | Pot            | loop on an array of an arbitrary length - possible DoS     | H        |        |
+| 5   | ContestManger  | possible inconsistency in players and rewards length       | H        |        |
+| 6   | ContestManager | funds trapped forever                                      | H        |        |
+| 7   | Pot            | claimants receive less than deserve                        | H        |        |
+| 8   | Pot            | funds a trapped forever                                    | H        |        |
+| 9   | ContestManager | possible discrepancy between sumOfRewards and totalRewards | H        |        |
+

@@ -20,17 +20,20 @@ contract Pot is Ownable(msg.sender) {
     uint256 private constant managerCutPercent = 10;
 
     constructor(address[] memory players, uint256[] memory rewards, IERC20 token, uint256 totalRewards) {
+        //@V:L no need in this value
         i_players = players;
+        //@V:L no need in this value
         i_rewards = rewards;
         i_token = token;
+        //@V:L no need in this value
         i_totalRewards = totalRewards;
         remainingRewards = totalRewards;
         i_deployedAt = block.timestamp;
 
         // i_token.transfer(address(this), i_totalRewards);
 
-        //@V:Q what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
-        //@V:H will revert if players.length != rewards.length - add check in ContestManager
+        //@V:H:4 what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
+        //@V:H:5 will revert if players.length != rewards.length - add check in ContestManager
         for (uint256 i = 0; i < i_players.length; i++) {
             playersToRewards[i_players[i]] = i_rewards[i];
         }
@@ -43,7 +46,7 @@ contract Pot is Ownable(msg.sender) {
             revert Pot__RewardNotFound();
         }
         playersToRewards[player] = 0;
-        //@V:H possible underflow because there is no check for totalRewards == sum of all rewards
+        //@V:H:9 possible underflow because there is no check for totalRewards == sum of all rewards
         remainingRewards -= reward;
         claimants.push(player);
         _transferReward(player, reward);
@@ -55,32 +58,35 @@ contract Pot is Ownable(msg.sender) {
             revert Pot__StillOpenForClaim();
         }
         if (remainingRewards > 0) {
+            //@V:L may by economically impractical to closePot - gas may cost more that managerCut
+            //@V:E consider to add min value for a reward
+            //@V:E to test add a reward [500, 1] - claim 500, 0 manager cut, 0 claimCut - wasted gas
             uint256 managerCut = remainingRewards / managerCutPercent;
 
-            //@V:H use safeTransfer
+            //@V:L use safeTransfer
             i_token.transfer(msg.sender, managerCut);
 
-            //@V:Q in doc - "the remainder is distributed equally to those who claimed in time!" but it is distributed not among claimants
+            //@V:H:7 in doc - "the remainder is distributed equally to those who claimed in time!" but it is distributed not among claimants
             // it should be: uint256 claimantCut = (remainingRewards - managerCut) / claimants.length;
-            uint256 claimantCut = (remainingRewards - managerCut) / i_players.length; //@V:H - claimantCut is less then should be
+            uint256 claimantCut = (remainingRewards - managerCut) / i_players.length; //@V:H:7 - claimantCut is less then should be
             
-            //@V:H pot balance holds climantCuts for players that didn't claim -> no way to withdraw -> locked forever
+            //@V:H:8 pot balance holds climantCuts for players that didn't claim -> no way to withdraw -> locked forever
 
-            //@V:H this balance breaks invariant that remainingRewards should be == potBalance
+            //@V:H:2 this balance breaks invariant that remainingRewards should be == potBalance
 
-            //@V:Q how many claimant may be? possible DOS? 
+            //@V:H:4 how many claimant may be? possible DOS? 
             for (uint256 i = 0; i < claimants.length; i++) {
                 _transferReward(claimants[i], claimantCut);
             }
         }
         //remainingRewards is not zeroed
         // remainingRewards = 0
-        //@V:H this breaks invariant that remainingRewards should be == potBalance
-        //@V:H closePot may be called several times because remainingRewards is not zeroed - try to test with 10 players and 1 claimer
+        //@V:H:2 this breaks invariant 2 that remainingRewards should be == potBalance
+        //@V:H:1 - breaks invariant 1 because closePot may be called several times because remainingRewards is not zeroed - try to test with 10 players and 1 claimer
     }
 
     function _transferReward(address player, uint256 reward) internal {
-        //@V:H may return false and not revert - > use safeTransfer
+        //@V:L may return false and not revert - > use safeTransfer
         i_token.transfer(player, reward);
     }
 
