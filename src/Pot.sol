@@ -61,6 +61,7 @@ contract Pot is Ownable(msg.sender) {
             //@V:L may by economically impractical to closePot - gas may cost more that managerCut
             //@V:E consider to add min value for a reward
             //@V:E to test add a reward [500, 1] - claim 500, 0 manager cut, 0 claimCut - wasted gas
+            //@V:E it is still not profitable if all players claim their cuts
             uint256 managerCut = remainingRewards / managerCutPercent;
 
             //@V:L use safeTransfer

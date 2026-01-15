@@ -58,25 +58,95 @@ contract TestMyCut is Test {
     }
 
     function test_unboundPlayersAmount_causeOutOfGas_unit() public {
-        uint256 playersAmount = 17024977716199615;
+        uint256 playersAmount    = 14430;
         uint256 totalRewardLocal = 29944268698381597;
+                            //     551220510825990797528
 
         address[] memory playersLocal = new address[](playersAmount);
         uint256[] memory rewardsLocal = new uint256[](playersAmount);
         uint256 oneReward = totalRewardLocal / playersAmount;
+        console.log("oneReward ", oneReward.toString());
+        //2075859181863
+        //2075859181863
         uint256 totalRewardsRounded = oneReward * playersAmount;
 
          for(uint256 i = 0; i < playersAmount; i++){
-            uint256 playerUint256;
-            playerUint256 = bound(playerUint256, 1, type(uint160).max);
-            address player = address(uint160(playerUint256));
-            console.log("player ", player);
+            address player = vm.randomAddress();
+            //console.log("player ", player);
             playersLocal[i] = player;
-            rewards[i] = oneReward;
+            rewardsLocal[i] = oneReward;
+         }
+         uint256 length = playersLocal.length;
+         console.log("playersLocal.length ", length.toString());
+        vm.prank(user);
+        ContestManager(conMan).createContest(playersLocal, rewardsLocal, IERC20(ERC20Mock(weth)), totalRewardsRounded);
+        
+    }
+
+    function test_unboundPlayersAmount_causeOutOfGas_fuzzTotalReward(uint256 totalRewardsFuzz) public {
+        uint256 playersAmount = 1400;
+        
+        totalRewardsFuzz = bound(totalRewardsFuzz, playersAmount, type(uint96).max);
+        //playersAmount = bound(playersAmount, 0, playersAmountWhenOutOfGaz); //zero players is tested, 1 wei reward is tested
+      
+        // arrange owner
+        uint256 currentUserBalance = ERC20Mock(address(weth)).balanceOf(user); //to prevent overflow on mint
+        console.log("totalRewardsFuzz ", totalRewardsFuzz);
+        uint256 wethTotalSupply = weth.totalSupply();
+        console.log("totalSupply ", wethTotalSupply);
+        if(currentUserBalance + wethTotalSupply < totalRewardsFuzz){
+            ERC20Mock(address(weth)).mint(user, totalRewardsFuzz - currentUserBalance - wethTotalSupply);
+        }
+        
+        weth.approve(address(conMan), totalRewardsFuzz);
+
+        uint256 oneReward = playersAmount == 0 ? totalRewardsFuzz : totalRewardsFuzz / playersAmount;
+        uint256 totalRewardsRounded = playersAmount == 0 ? totalRewardsFuzz : oneReward * playersAmount;
+      
+        address[] memory playersLocal = new address[](playersAmount);
+        uint256[] memory rewardsLocal = new uint256[](playersAmount);
+
+         for(uint256 i = 0; i < playersAmount; i++){
+            address player = vm.randomAddress();
+            //console.log("player ", player);
+            playersLocal[i] = player;
+            rewardsLocal[i] = oneReward;
          }
         vm.prank(user);
         ContestManager(conMan).createContest(playersLocal, rewardsLocal, IERC20(ERC20Mock(weth)), totalRewardsRounded);
         
+    }
+
+    function test_unboundPlayersAmount_cause_OutOfGas_and_memoryOOG_fuzz(uint256 totalRewardsFuzz, uint256 playersAmount) public {
+        uint256 playersAmountWhenOutOfGaz = 14430;
+        
+        totalRewardsFuzz = bound(totalRewardsFuzz, playersAmountWhenOutOfGaz, type(uint96).max);
+        playersAmount = bound(playersAmount, 0, playersAmountWhenOutOfGaz); //zero players is tested, 1 wei reward is tested
+      
+        // arrange owner
+        uint256 currentUserBalance = ERC20Mock(address(weth)).balanceOf(user); 
+        uint256 wethTotalSupply = weth.totalSupply();
+        
+        //to prevent overflow on mint consider totalSupply as well
+        if(currentUserBalance + wethTotalSupply < totalRewardsFuzz){
+            ERC20Mock(address(weth)).mint(user, totalRewardsFuzz - currentUserBalance - wethTotalSupply);
+        }
+        
+        weth.approve(address(conMan), totalRewardsFuzz);
+
+        uint256 oneReward = playersAmount == 0 ? totalRewardsFuzz : totalRewardsFuzz / playersAmount;
+        uint256 totalRewardsRounded = playersAmount == 0 ? totalRewardsFuzz : oneReward * playersAmount;
+      
+        address[] memory playersLocal = new address[](playersAmount);
+        uint256[] memory rewardsLocal = new uint256[](playersAmount);
+
+         for(uint256 i = 0; i < playersAmount; i++){
+            address player = vm.randomAddress();
+            playersLocal[i] = player;
+            rewardsLocal[i] = oneReward;
+         }
+        vm.prank(user);
+        ContestManager(conMan).createContest(playersLocal, rewardsLocal, IERC20(ERC20Mock(weth)), totalRewardsRounded);
     }
 
     function testCanFundPot() public mintAndApproveTokens {
@@ -275,5 +345,124 @@ contract TestMyCut is Test {
         console.log("potBalAfterCloseContest ", potBalAfterCloseContest.toString());      
 
         assert(claimantBalanceAfterCloseContest > claimantBalanceAfterClaim);
+    }
+
+    function test_economicallyImpracticalToCloseContest_whenAllPlayersClaimed() public mintAndApproveTokens {
+        vm.startPrank(user);
+        rewards = [500, 500];
+        totalRewards = 1000;
+        contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+        console.log("------------------------------");
+        uint256 conManBalanceAfterCreateContest = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceAfterCreateContest ", conManBalanceAfterCreateContest.toString());       
+
+        uint256 claimantBalanceAfterCreateContest = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceAfterCreateContest ", claimantBalanceAfterCreateContest.toString());
+
+        uint256 claimantBalanceAfterCreateContest2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceAfterCreateContest2 ", claimantBalanceAfterCreateContest2.toString());
+
+        uint256 remainingRewardsAfterCreateContest = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsAfterCreateContest ", remainingRewardsAfterCreateContest.toString());
+
+        uint256 potBalAfterCreateContest = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterCreateContest ", potBalAfterCreateContest.toString());
+        
+        ContestManager(conMan).fundContest(0);
+        vm.stopPrank();
+        
+        console.log("------------------------------");
+        uint256 conManBalanceBeforeClaim = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceBeforeClaim ", conManBalanceBeforeClaim.toString());       
+
+        uint256 claimantBalanceBeforeClaim = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceBeforeClaim ", claimantBalanceBeforeClaim.toString());
+
+        uint256 claimantBalanceBeforeClaim2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceBeforeClaim2 ", claimantBalanceBeforeClaim2.toString());
+
+        uint256 remainingRewardsBeforeClaim = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsBeforeClaim ", remainingRewardsBeforeClaim.toString());
+        
+        uint256 potBalBeforeClaim = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalBeforeClaim ", potBalBeforeClaim.toString());
+
+        vm.startPrank(player1);
+        Pot(contest).claimCut();
+        vm.stopPrank();
+
+        console.log("------------------------------");
+        uint256 conManBalanceAfterClaim = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceAfterClaim ", conManBalanceAfterClaim.toString());
+
+        uint256 claimantBalanceAfterClaim = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceAfterClaim ", claimantBalanceAfterClaim.toString());
+
+        uint256 claimantBalanceAfterClaim2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceAfterClaim2 ", claimantBalanceAfterClaim2.toString());        
+        
+        uint256 remainingRewardsAfterClaim = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsAfterClaim ", remainingRewardsAfterClaim.toString());
+
+        uint256 potBalAfterClaim = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterClaim ", potBalAfterClaim.toString());
+        console.log("-----------------");
+        vm.warp(91 days);
+
+        vm.startPrank(user);
+        ContestManager(conMan).closeContest(contest);
+        vm.stopPrank();
+        
+        uint256 conManBalanceAfterCloseContest = ERC20Mock(weth).balanceOf(conMan);
+        console.log("conManBalanceAfterCloseContest ", conManBalanceAfterCloseContest.toString());
+        
+        uint256 claimantBalanceAfterCloseContest = ERC20Mock(weth).balanceOf(player1);
+        console.log("claimantBalanceAfterCloseContest ", claimantBalanceAfterCloseContest.toString());
+
+        uint256 claimantBalanceAfterCloseContest2 = ERC20Mock(weth).balanceOf(player2);
+        console.log("claimantBalanceAfterCloseContest2 ", claimantBalanceAfterCloseContest2.toString());        
+
+        uint256 remainingRewardsAfterCloseContest = Pot(contest).getRemainingRewards();
+        console.log("remainingRewardsAfterCloseContest ", remainingRewardsAfterCloseContest.toString()); 
+
+         uint256 potBalAfterCloseContest = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterCloseContest ", potBalAfterCloseContest.toString());      
+
+        assert(claimantBalanceAfterCloseContest > claimantBalanceAfterClaim);
+    }
+
+    function test_economicallyImpracticalToCloseContest_whenRewardIsLessThanGasUsed() public mintAndApproveTokens {
+        vm.startPrank(user);
+        rewards = [500, 500];// 100 players
+        totalRewards = 1000;
+        contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+        
+        
+        ContestManager(conMan).fundContest(0);
+        vm.stopPrank();
+               
+
+        vm.startPrank(player1);
+        Pot(contest).claimCut(); // one reward is left -> is 10% is more than  gas used?
+        vm.stopPrank();
+
+        
+        vm.warp(91 days);
+
+        uint256 userBalanceBeforeCloseContest = ERC20Mock(weth).balanceOf(user);
+
+        //gas
+        uint256 gasStart = gasleft();
+        vm.txGasPrice(960000000);//0.96 gwei per unit of gas
+        vm.prank(user);
+        ContestManager(conMan).closeContest(contest);
+        uint256 gasEnd = gasleft();
+        uint256 gasUsed = (gasStart - gasEnd) * tx.gasprice;
+
+        uint256 userBalanceAfterCloseContest = ERC20Mock(weth).balanceOf(user);
+
+        uint256 managerCut = userBalanceAfterCloseContest - userBalanceBeforeCloseContest;
+
+        assertLt(gasUsed, managerCut);
     }
 }
