@@ -20,7 +20,7 @@ contract ContestManager is Ownable {
         onlyOwner
         returns (address)
     {
-        //@V:H:9 sum of rewards should be == totalRewards -> if totarew is less -> will lead to wrong fund amount and there may not be enough funds
+        //@V:H:9:COMPOSED sum of rewards should be == totalRewards -> if totarew is less -> will lead to wrong fund amount and there may not be enough funds
                                                     //       if totarew is more -> wrong remainingrew -> wrong 10% of manager cut (more than should be) and wrong claimant cut
                                                     //  in Pot claim ->  remainingRewards -= reward; possible underflow because there is no check for totalRewards == sum of all rewards
         //@V:H:5 players.length should be == rewards.length

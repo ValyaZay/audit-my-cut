@@ -45,5 +45,5 @@ totalRewards      = 1000;
 | 6   | ContestManager     | funds trapped forever                                      | H        |          |        |
 | 7   | Pot                | claimants receive less than deserve                        | H        |          |        |
 | 8   | Pot                | funds a trapped forever                                    | H        |          |        |
-| 9   | ContestManager     | possible discrepancy between sumOfRewards and totalRewards | H        |          |        |
-|10|Pot|economically impractical to close a contest|L|||
+| 9   | ContestManager     | possible discrepancy between sumOfRewards and totalRewards | H        | +        |        |
+| 10  | Pot                | economically impractical to close a contest                | H        | +        |        |

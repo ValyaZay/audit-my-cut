@@ -32,9 +32,9 @@ contract Pot is Ownable(msg.sender) {
 
         // i_token.transfer(address(this), i_totalRewards);
 
-        //@V:H:4 what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
+        //@V:H:4:COMPOSED what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
         //@V:H:5 will revert if players.length != rewards.length - add check in ContestManager
-        for (uint256 i = 0; i < i_players.length; i++) {
+        for (uint256 i = 0; i < i_players.length; i++) {            
             playersToRewards[i_players[i]] = i_rewards[i];
         }
     }
@@ -46,19 +46,19 @@ contract Pot is Ownable(msg.sender) {
             revert Pot__RewardNotFound();
         }
         playersToRewards[player] = 0;
-        //@V:H:9 possible underflow because there is no check for totalRewards == sum of all rewards
+        //@V:H:9:COMPOSED possible underflow because there is no check for totalRewards == sum of all rewards
         remainingRewards -= reward;
         claimants.push(player);
         _transferReward(player, reward);
     }
 
-
+    //@V:H:3 closePot may be called several times
     function closePot() external onlyOwner {
         if (block.timestamp - i_deployedAt < 90 days) {
             revert Pot__StillOpenForClaim();
         }
         if (remainingRewards > 0) {
-            //@V:L may by economically impractical to closePot - gas may cost more that managerCut
+            //@V:H:10:COMPOSED may by economically impractical to closePot - gas may cost more that managerCut
             //@V:E consider to add min value for a reward
             //@V:E to test add a reward [500, 1] - claim 500, 0 manager cut, 0 claimCut - wasted gas
             //@V:E it is still not profitable if all players claim their cuts
@@ -75,7 +75,7 @@ contract Pot is Ownable(msg.sender) {
 
             //@V:H:2 this balance breaks invariant that remainingRewards should be == potBalance
 
-            //@V:H:4 how many claimant may be? possible DOS? 
+            //@V:H:4:COMPOSED how many claimant may be? possible DOS? 
             for (uint256 i = 0; i < claimants.length; i++) {
                 _transferReward(claimants[i], claimantCut);
             }
