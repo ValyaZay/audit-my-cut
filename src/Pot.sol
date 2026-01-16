@@ -52,7 +52,7 @@ contract Pot is Ownable(msg.sender) {
         _transferReward(player, reward);
     }
 
-    //@V:H:3 closePot may be called several times
+    //@V:H:3:COMPOSED closePot may be called several times
     function closePot() external onlyOwner {
         if (block.timestamp - i_deployedAt < 90 days) {
             revert Pot__StillOpenForClaim();
