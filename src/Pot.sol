@@ -32,8 +32,8 @@ contract Pot is Ownable(msg.sender) {
 
         // i_token.transfer(address(this), i_totalRewards);
 
-        //@V:H:4:COMPOSED what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
-        //@V:H:5:COMPOSED will revert if players.length > rewards.length - add check in ContestManager
+        //@V:M:4:COMPOSED what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
+        //@V:M:5:COMPOSED will revert if players.length > rewards.length - add check in ContestManager
         for (uint256 i = 0; i < i_players.length; i++) {            
             playersToRewards[i_players[i]] = i_rewards[i];
         }
@@ -64,7 +64,7 @@ contract Pot is Ownable(msg.sender) {
             //@V:E it is still not profitable if all players claim their cuts
             uint256 managerCut = remainingRewards / managerCutPercent;
 
-            //@V:L use safeTransfer
+            //@V:L:11:COMPOSED use safeTransfer
             i_token.transfer(msg.sender, managerCut);
 
             //@V:H:7:COMPOSED in doc - "the remainder is distributed equally to those who claimed in time!" but it is distributed not among claimants
@@ -75,7 +75,7 @@ contract Pot is Ownable(msg.sender) {
 
             //@V:H:2:COMPOSED this balance breaks invariant that remainingRewards should be == potBalance
 
-            //@V:H:4:COMPOSED how many claimant may be? possible DOS? 
+            //@V:M:4:COMPOSED how many claimant may be? possible DOS? 
             for (uint256 i = 0; i < claimants.length; i++) {
                 _transferReward(claimants[i], claimantCut);
             }
@@ -87,7 +87,7 @@ contract Pot is Ownable(msg.sender) {
     }
 
     function _transferReward(address player, uint256 reward) internal {
-        //@V:L may return false and not revert - > use safeTransfer
+        //@V:L:11:COMPOSED may return false and not revert - > use safeTransfer
         i_token.transfer(player, reward);
     }
 
