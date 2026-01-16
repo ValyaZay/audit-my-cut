@@ -57,9 +57,12 @@ function fundContest(uint256 index) public onlyOwner {
 **Impact**:
 
 * The protocol and user may compose a false assumption that transfer is successful, but it is not.
+## Proof of Concept
+Some tokens do not return revert of transfer failure - https://github.com/d-xo/weird-erc20?tab=readme-ov-file#no-revert-on-failure 
 
 ## Recommended Mitigation
-Use SafeERC20 from OpenZeppelin:
+Use SafeERC20 from OpenZeppelin and the transaction will revert if the tranfer is not successful:
+
 ```diff
 + import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ​

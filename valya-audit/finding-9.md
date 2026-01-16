@@ -50,6 +50,9 @@ function claimCut() public {
 * - if (`totalRewards` > sum of rewards) - the remaining amount will be more than it should be, then wrong 10% of manager's cut and wrong claimant cut will be sent to participants.
 
 ## Proof of Concept
+Please, add the following test to `TestMyCut.t.sol` to see that the issue causes:
+1. panic: arithmetic underflow or overflow when `totalRewards` < sum of rewards
+2. wrong calculating of `remainingRewards` and `managersCut` when `totalRewards` > sum of rewards
 
 ```solidity
  function test_totalRewardAndRewardsSumDiscrepancy() public mintAndApproveTokens {

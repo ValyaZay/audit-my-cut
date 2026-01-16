@@ -1,6 +1,6 @@
 # Title `Pot::closePot()` may be called several times causing inflation of pot balance and players balance
-Impact:
-Likelihood: 
+Impact: High
+Likelihood: High
 
 # Root + Impact
 
@@ -41,8 +41,9 @@ Please, add the following test `test_closeContestSeveralTimes` to `TestMyCut.t.s
 
 ```solidity
 address player3 = makeAddr("player3");
-    address player4 = makeAddr("player4");
-    address[] playersLocal = [player1, player2, player3, player4];
+address player4 = makeAddr("player4");
+address[] playersLocal = [player1, player2, player3, player4];
+
     function test_closeContestSeveralTimes_callClaimAfterCloseContest() public mintAndApproveTokens {
         vm.startPrank(user);
         rewards = [500, 500, 500, 500];
@@ -99,7 +100,6 @@ address player3 = makeAddr("player3");
         console.log("player2ProfitAfterClaim ", player2ProfitAfterClaim.toString());
         assertGt(player2ProfitAfterClaim, 0);
     }
-}
 ```
 The logs show the actual doubled profit for a manager and a player after 2 consequent closings:
 ```
@@ -132,5 +132,5 @@ function closePot() external onlyOwner {
             _transferReward(claimants[i], claimantCut);
         }
     }
+}
 ```
-

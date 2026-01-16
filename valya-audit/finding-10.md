@@ -1,4 +1,4 @@
-# Title No protocol profit and it is economically impractical to close a contest
+# Title No protocol profit and it may be economically impractical to close a contest
 Impact: High
 Likelihood: High
 
@@ -36,6 +36,9 @@ function closePot() external onlyOwner {
 * The purpose of the protocol is to have profit for players and an owner. The current design allows financial loss or absence of any profit for an owner.
 
 ## Proof of Concept
+Pleade, add the following tests to `TestMyCut.t.sol`:
+1. `test_economicallyImpracticalToCloseContest_whenAllPlayersClaimed` shows that when all players claimed their reward, there is nothing left for `managerCut`.
+2. `test_economicallyImpracticalToCloseContest_whenRewardIsLessThanGasUsed` shows that `managerCut` is too small even to cover gas usage for `closeContest()` transaction.
 
 ```solidity
 function test_economicallyImpracticalToCloseContest_whenAllPlayersClaimed() public mintAndApproveTokens {
