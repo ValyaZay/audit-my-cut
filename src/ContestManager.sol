@@ -32,7 +32,7 @@ contract ContestManager is Ownable {
     }
 
     //@V:Q how to know index?
-    //@V:H:1,2 can fund several times? - breaks invariant 1 and 2
+    //@V:H:1,2 can fund several times? - breaks invariant 1 and 2, if it is allowed, reaminingRewards in a Pot should be updated
     function fundContest(uint256 index) public onlyOwner {
         //@V:Q what if there is no contest?
         Pot pot = Pot(contests[index]);

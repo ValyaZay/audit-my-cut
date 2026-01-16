@@ -572,4 +572,86 @@ contract TestMyCut is Test {
         vm.expectRevert(stdError.indexOOBError);// fail with 'panic: array out-of-bounds access'
         contest = ContestManager(conMan).createContest(playersLocal, rewards, IERC20(ERC20Mock(weth)), totalRewards);
     }
+
+    function test_tokensStayInPot_whenContestIsClosed() public mintAndApproveTokens {
+        vm.startPrank(user);
+        rewards = [500, 500];
+        totalRewards = 1000;
+        contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+        
+        uint256 potBalBefore = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalBefore ", potBalBefore.toString());
+        
+        ContestManager(conMan).fundContest(0); // + 1000 
+        vm.stopPrank();        
+        
+        uint256 potBalBeforeClaim = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalBeforeClaim ", potBalBeforeClaim.toString());
+
+        vm.startPrank(player1);
+        Pot(contest).claimCut(); // -500 
+        vm.stopPrank();
+
+        uint256 potBalAfterClaim = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterClaim ", potBalAfterClaim.toString());
+
+        vm.prank(user);
+        ContestManager(conMan).fundContest(0); // + 1000 
+
+        uint256 potBalAfterFund2 = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfterFund2 ", potBalAfterFund2.toString());
+
+        vm.warp(91 days);
+
+        vm.startPrank(user);
+        ContestManager(conMan).closeContest(contest); // (500 - 50) / 2 = 225, i.e. -225 as claimantCut
+        vm.stopPrank();
+
+        uint256 expectedPotBalanceAfter = 1225;
+        uint256 potBalAfter = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfter ", potBalAfter.toString());
+
+        assertEq(potBalBefore, 0);
+        assertEq(expectedPotBalanceAfter, potBalAfter);
+        assertGt(potBalAfter, potBalBefore);
+    }
+
+    function test_claimantReceiveLess_potHoldsDifference() public mintAndApproveTokens {
+        vm.startPrank(user);
+        rewards = [500, 500];
+        totalRewards = 1000;
+        contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+        
+        uint256 potBalBefore = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalBefore ", potBalBefore.toString());
+        
+        ContestManager(conMan).fundContest(0);
+        vm.stopPrank();
+
+        // only one claimant
+        vm.startPrank(player1);
+        Pot(contest).claimCut();
+        vm.stopPrank();
+
+        vm.warp(91 days);
+
+        vm.startPrank(user);
+        ContestManager(conMan).closeContest(contest); 
+        vm.stopPrank();
+
+        uint256 remainingRewards = Pot(contest).getRemainingRewards();
+        uint256 managerPercent = 10;
+        uint256 amountOfClaimers = 1;
+        uint256 managerCut = remainingRewards / managerPercent;
+        uint256 userClaimCutExpected = (remainingRewards - managerCut) / amountOfClaimers;
+        uint256 userClaimCutActual = (remainingRewards - managerCut) / players.length;
+
+        assertGt(userClaimCutExpected, userClaimCutActual);
+
+        uint256 potBalAfter = ERC20Mock(weth).balanceOf(contest);
+        console.log("potBalAfter ", potBalAfter.toString());
+
+        assertEq(potBalBefore, 0);
+        assertEq(potBalAfter, userClaimCutActual);
+    }
 }
