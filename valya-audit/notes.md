@@ -48,4 +48,3 @@ totalRewards      = 1000;
 | 9   | ContestManager      | possible discrepancy between sumOfRewards and totalRewards | H        | +        | +   |        |
 | 10  | Pot                 | economically impractical to close a contest                | H        | +        |     |        |
 | 11  | ContestManager, Pot | not evaluated return value of transfer                     | L        | +        | +   |        |
-| 12  | Pot                 | not needed vars                                            | L        |          |     |        |

@@ -20,12 +20,9 @@ contract Pot is Ownable(msg.sender) {
     uint256 private constant managerCutPercent = 10;
 
     constructor(address[] memory players, uint256[] memory rewards, IERC20 token, uint256 totalRewards) {
-        //@V:L no need in this value
         i_players = players;
-        //@V:L no need in this value
         i_rewards = rewards;
         i_token = token;
-        //@V:L no need in this value
         i_totalRewards = totalRewards;
         remainingRewards = totalRewards;
         i_deployedAt = block.timestamp;
