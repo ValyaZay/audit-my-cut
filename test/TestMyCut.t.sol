@@ -654,4 +654,44 @@ contract TestMyCut is Test {
         assertEq(potBalBefore, 0);
         assertEq(potBalAfter, userClaimCutActual);
     }
+
+    function test_remainingRewardsIsNotEqualToPotBalance() public mintAndApproveTokens {
+        vm.startPrank(user);
+        rewards = [500, 500];
+        totalRewards = 1000;
+        contest = ContestManager(conMan).createContest(players, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+        
+        uint256 potBalInitial = ERC20Mock(weth).balanceOf(contest);
+        uint256 remainingRewardsInitial = Pot(contest).getRemainingRewards();
+        // remainingRewards != pot balance
+        assertGt(remainingRewardsInitial, potBalInitial);
+        
+        ContestManager(conMan).fundContest(0);
+        vm.stopPrank();
+
+        uint256 potBalFunded = ERC20Mock(weth).balanceOf(contest);
+        uint256 remainingRewardsFunded = Pot(contest).getRemainingRewards();
+        // remainingRewards == pot balance
+        assertEq(potBalFunded, remainingRewardsFunded);
+
+        vm.startPrank(player1);
+        Pot(contest).claimCut();
+        vm.stopPrank();
+
+        uint256 potBalClaimed = ERC20Mock(weth).balanceOf(contest);
+        uint256 remainingRewardsClaimed = Pot(contest).getRemainingRewards();
+        // remainingRewards == pot balance
+        assertEq(potBalClaimed, remainingRewardsClaimed);
+
+        vm.warp(91 days);
+
+        vm.startPrank(user);
+        ContestManager(conMan).closeContest(contest); 
+        vm.stopPrank();
+
+        uint256 potBalFinal = ERC20Mock(weth).balanceOf(contest);
+        uint256 remainingRewardsFinal = Pot(contest).getRemainingRewards();
+        // remainingRewards != pot balance
+        assertGt(remainingRewardsFinal, potBalFinal);
+    }
 }

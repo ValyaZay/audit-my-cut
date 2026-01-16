@@ -38,7 +38,7 @@ totalRewards      = 1000;
 | #   | contract           | finding                                                    | severity | composed |     | posted |
 | --- | ------------------ | ---------------------------------------------------------- | -------- | -------- | --- | ------ |
 | 1   |                    | INVARIANT 1  (stateful fuzz)                               | H        |          |     |        |
-| 2   |                    | INVARIANT 2 (may be checked in unit test)                  | H        |          | +   |        |
+| 2   |                    | INVARIANT 2 (may be checked in unit test)                  | H        | +        | +   |        |
 | 3   | Pot                | closePot may be called several times                       | H        | +        | +   |        |
 | 4   | ContestManager,Pot | loop on an array of an arbitrary length - possible DoS     | M        | +        |     |        |
 | 5   | ContestManger      | possible inconsistency in players and rewards length       | M        | +        | +   |        |

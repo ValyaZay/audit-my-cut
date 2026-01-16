@@ -33,7 +33,7 @@ contract Pot is Ownable(msg.sender) {
         // i_token.transfer(address(this), i_totalRewards);
 
         //@V:H:4:COMPOSED what is the boundary for i_players? it may be too gas intensive to deploy this - possible DoS
-        //@V:H:5 will revert if players.length != rewards.length - add check in ContestManager
+        //@V:H:5:COMPOSED will revert if players.length > rewards.length - add check in ContestManager
         for (uint256 i = 0; i < i_players.length; i++) {            
             playersToRewards[i_players[i]] = i_rewards[i];
         }
@@ -67,13 +67,13 @@ contract Pot is Ownable(msg.sender) {
             //@V:L use safeTransfer
             i_token.transfer(msg.sender, managerCut);
 
-            //@V:H:7 in doc - "the remainder is distributed equally to those who claimed in time!" but it is distributed not among claimants
+            //@V:H:7:COMPOSED in doc - "the remainder is distributed equally to those who claimed in time!" but it is distributed not among claimants
             // it should be: uint256 claimantCut = (remainingRewards - managerCut) / claimants.length;
-            uint256 claimantCut = (remainingRewards - managerCut) / i_players.length; //@V:H:7 - claimantCut is less then should be
+            uint256 claimantCut = (remainingRewards - managerCut) / i_players.length; //@V:H:7:COMPOSED - claimantCut is less then should be
             
-            //@V:H:8 pot balance holds climantCuts for players that didn't claim -> no way to withdraw -> locked forever
+            //@V:H:8:COMPOSED pot balance holds climantCuts for players that didn't claim -> no way to withdraw -> locked forever
 
-            //@V:H:2 this balance breaks invariant that remainingRewards should be == potBalance
+            //@V:H:2:COMPOSED this balance breaks invariant that remainingRewards should be == potBalance
 
             //@V:H:4:COMPOSED how many claimant may be? possible DOS? 
             for (uint256 i = 0; i < claimants.length; i++) {
@@ -82,7 +82,7 @@ contract Pot is Ownable(msg.sender) {
         }
         //remainingRewards is not zeroed
         // remainingRewards = 0
-        //@V:H:2 this breaks invariant 2 that remainingRewards should be == potBalance
+        //@V:H:2:COMPOSED this breaks invariant 2 that remainingRewards should be == potBalance
         //@V:H:1 - breaks invariant 1 because closePot may be called several times because remainingRewards is not zeroed - try to test with 10 players and 1 claimer
     }
 

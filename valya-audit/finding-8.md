@@ -98,7 +98,7 @@ function test_tokensStayInPot_whenContestIsClosed() public mintAndApproveTokens 
 ```
 
 2. Also, it may be acceptable to account additionally transferred funds in `Pot::remainingRewards` and fix incorrect `claimantCut` calculation:
-3. 
+
 ```diff
 -uint256 private remainingRewards;
 

@@ -32,7 +32,7 @@ contract ContestManager is Ownable {
     }
 
     //@V:Q how to know index?
-    //@V:H:1,2 can fund several times? - breaks invariant 1 and 2, if it is allowed, reaminingRewards in a Pot should be updated
+    //@V:H:1, V:H:2:COMPOSED can fund several times? - breaks invariant 1 and 2, if it is allowed, reaminingRewards in a Pot should be updated
     function fundContest(uint256 index) public onlyOwner {
         //@V:Q what if there is no contest?
         Pot pot = Pot(contests[index]);
@@ -69,7 +69,7 @@ contract ContestManager is Ownable {
         pot.closePot();
     }
 
-    //@V:H:6 funds are transfered here when pot is closed -> no way to withdraw funds from this contract -> trapped forever
+    //@V:H:6:COMPOSED funds are transfered here when pot is closed -> no way to withdraw funds from this contract -> trapped forever
     // should be smth like withdraw function for onlyOwner: token.transfer(msg.sender, balanceofthis);
 
     
