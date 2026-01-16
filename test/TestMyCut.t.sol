@@ -556,4 +556,20 @@ contract TestMyCut is Test {
         console.log("player2ProfitAfterClaim ", player2ProfitAfterClaim.toString());
         assertGt(player2ProfitAfterClaim, 0);
     }
+
+    
+    function test_revertsWhen_playersAndRewardsArraysLengthIsDifferent() public mintAndApproveTokens {
+        uint256 playersLocalLength = playersLocal.length;
+        rewards = [500, 500, 500];
+        uint256 rewardsLength = rewards.length;
+        console.log("playersLocalLength ", playersLocalLength.toString());
+        console.log("rewardsLength ", rewardsLength.toString());
+        
+        assertLt(rewardsLength, playersLocalLength);
+        totalRewards = 2500;
+
+        vm.prank(user);
+        vm.expectRevert(stdError.indexOOBError);// fail with 'panic: array out-of-bounds access'
+        contest = ContestManager(conMan).createContest(playersLocal, rewards, IERC20(ERC20Mock(weth)), totalRewards);
+    }
 }

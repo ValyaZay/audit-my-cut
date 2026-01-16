@@ -23,7 +23,7 @@ contract ContestManager is Ownable {
         //@V:H:9:COMPOSED sum of rewards should be == totalRewards -> if totarew is less -> will lead to wrong fund amount and there may not be enough funds
                                                     //       if totarew is more -> wrong remainingrew -> wrong 10% of manager cut (more than should be) and wrong claimant cut
                                                     //  in Pot claim ->  remainingRewards -= reward; possible underflow because there is no check for totalRewards == sum of all rewards
-        //@V:H:5 players.length should be == rewards.length
+        //@V:H:5:COMPOSED players.length should be == rewards.length
         // Create a new Pot contract
         Pot pot = new Pot(players, rewards, token, totalRewards);
         contests.push(address(pot));

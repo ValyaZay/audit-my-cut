@@ -39,9 +39,9 @@ totalRewards      = 1000;
 | --- | ------------------ | ---------------------------------------------------------- | -------- | -------- | ------ |
 | 1   |                    | INVARIANT 1                                                | H        |          |        |
 | 2   |                    | INVARIANT 2                                                | H        |          |        |
-| 3   | Pot                | closePot may be called several times                       | H        | +         |        |
+| 3   | Pot                | closePot may be called several times                       | H        | +        |        |
 | 4   | ContestManager,Pot | loop on an array of an arbitrary length - possible DoS     | M        | +        |        |
-| 5   | ContestManger      | possible inconsistency in players and rewards length       | H        |          |        |
+| 5   | ContestManger      | possible inconsistency in players and rewards length       | M        | +        |        |
 | 6   | ContestManager     | funds trapped forever                                      | H        |          |        |
 | 7   | Pot                | claimants receive less than deserve                        | H        |          |        |
 | 8   | Pot                | funds a trapped forever                                    | H        |          |        |
