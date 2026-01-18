@@ -40,11 +40,11 @@ totalRewards      = 1000;
 | 1   |                     | INVARIANT 1  (stateful fuzz)                               | H        |          |     |        |
 | 2   | Pot, Contest        | INVARIANT 2 (may be checked in unit test)                  | H        | +        | +   | +      |
 | 3   | Pot                 | closePot may be called several times                       | H        | +        | +   | +      |
-| 4   | ContestManager,Pot  | loop on an array of an arbitrary length - possible DoS     | M        | +        |     | +      |
-| 5   | ContestManger,Pot   | possible inconsistency in players and rewards length       | M        | +        | +   | +      |
 | 6   | ContestManager      | funds trapped forever                                      | H        | +        |     | +      |
 | 7   | Pot                 | claimants receive less than deserve                        | H        | +        | +   | +      |
 | 8   | Pot                 | funds a trapped forever                                    | H        | +        |     | +      |
 | 9   | ContestManager      | possible discrepancy between sumOfRewards and totalRewards | H        | +        | +   | +      |
 | 10  | Pot                 | economically impractical to close a contest                | H        | +        |     | +      |
-| 11  | ContestManager, Pot | not evaluated return value of transfer                     | L        | +        | +   |        |
+| 4   | ContestManager,Pot  | loop on an array of an arbitrary length - possible DoS     | M        | +        |     | +      |
+| 5   | ContestManger,Pot   | possible inconsistency in players and rewards length       | M        | +        | +   | +      |
+| 11  | ContestManager, Pot | not evaluated return value of transfer                     | L        | +        | +   | +      |
